@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Un fetch</title>
+    <style>
+        body { font-family: Helvetica, Arial, sans-serif, rgb(15, 169, 180); background-color: rgb(10, 175, 93); }
+        #escondido { display: none; }
+
+        div.contenedor{
+            width :calc(100% - 2%);
+            max-width: 600 px;
+            padding: 1%;
+            margin: : 50% auto;
+            background: white;
+            box-shadow: 0 0 3px gray;
+            border-radius: 10px; 
+
+        }
+    </style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" id="escondido">
+    <symbol id="bien" viewBox="0 0 100 100">
+        <path d="M13.22,63.58V36.42c0-4.86,2.49-7.81,9.06-7.81V62.33h8.14v9.06h-9.5C15.71,71.39,13.22,68.11,13.22,63.58ZM35,37.67H26.8V28.61h8.26c6.11,0,8.94,3.17,8.94,7.81V63.58c0,5-2.83,7.81-9,7.81Zm18.44-9.06h9.06V71.39H53.39Zm12.23,21,10.07-21h9L74.67,49.32,86.78,69.46v1.93H78Z"/>
+    </symbol>
+    <symbol id="mal" viewBox="0 0 100 100">
+        <path d="M23.41,29.86l4,5.88V55.21L20.92,45.13v25a1.29,1.29,0,0,1-1.36,1.25H13.11l-1.25-1.25V29.86a1.26,1.26,0,0,1,1.25-1.25h7.81A3,3,0,0,1,23.41,29.86Zm22.74-1.25,1.25,1.25V70.14a1.26,1.26,0,0,1-1.25,1.25H38.34a3.1,3.1,0,0,1-2.48-1.25l-4-5V45.25L38.34,55V29.86a1.36,1.36,0,0,1,1.36-1.25ZM66.41,62.33h8.15v9.06H65.05c-5.32,0-7.69-3.28-7.69-7.81V36.42c0-4.86,1.58-7.81,9-7.81ZM88.14,36.42V63.58c0,5-1.25,7.81-9.06,7.81V37.67H70.94V28.61H79.2C86.32,28.61,88.14,31.78,88.14,36.42Z"/>
+    </symbol>
+</svg>
+<div class="contenedor" >
+<h1>Hola mundo</h1>
+<ul id="estudiantes"></ul>
+</div>
+<script>
+    fetch("https://raw.githubusercontent.com/profesorfaco/opr/refs/heads/main/clase-07/registros.json")
+        .then((respuesta) => {
+            if (!respuesta.ok) throw new Error("Error HTTP: " + respuesta.status);
+            return respuesta.json();
+        })
+        .then((datos) => {
+            var trabajo = datos;
+            const donde = document.getElementById("estudiantes");
+
+            trabajo.forEach((x) => {
+                // ← FIX: pares [url, tieneEntrega]
+                var cuantos = [
+                    [x.uno,    x.uno    != ""],
+                    [x.dos,    x.dos    != ""],
+                    [x.tres,   x.tres   != ""],
+                    [x.cuatro, x.cuatro != ""],
+                ];
+
+                donde.innerHTML += `<li><a href="${x.cuenta}">${x.nombre}</a> ${pelotitas(cuantos)}</li>`;
+            });
+
+            function pelotitas(n) {
+                var armado = "";
+                n.forEach((e) => {
+                    if (e[1]) {
+                        armado += `<a href="${e[0]}" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 100 100"><use href="#bien" fill="#00a"/></svg></a> `;
+                    } else {
+                        armado += `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 100 100"><use href="#mal" fill="#a00"/></svg> `;
+                    }
+                });
+                return armado;
+            }
+        })
+        .catch((error) => {
+            console.error("Algo salió mal:", error);
+        });
+</script>
+</body>
+</html>
